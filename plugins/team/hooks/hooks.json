@@ -2,6 +2,17 @@
   {
     "event": "SessionStart",
     "script": "${CLAUDE_PLUGIN_ROOT}/hooks/start-server.sh",
-    "description": "Start shared team server if not running"
+    "description": "Check if team server is running"
+  },
+  {
+    "event": "SessionStart",
+    "script": "${CLAUDE_PLUGIN_ROOT}/hooks/team-connect.sh",
+    "description": "Connect to team and show status"
+  },
+  {
+    "event": "SessionStart",
+    "type": "prompt",
+    "prompt": "You are connected to a team coordination system. Environment variables CLAUDE_TEAM_AGENT (your name), CLAUDE_TEAM_ROLE (lead/worker), and CLAUDE_TEAM_NAME (team name) are set. Use the team MCP tools (team_status, team_broadcast, team_tasks, team_assign, team_complete, team_claim) for coordination. If you're a worker, check team_tasks with filter='mine' to see your assignments. The /team command provides shortcuts for these tools.",
+    "description": "Team coordination context"
   }
 ]

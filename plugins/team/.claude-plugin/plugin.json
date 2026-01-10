@@ -1,10 +1,25 @@
 {
   "name": "team",
-  "description": "Multi-instance coordination - multiple Claude Code instances working as a team",
+  "description": "Multi-agent coordination - run multiple Claude Code instances as a coordinated team with task assignment, broadcasting, and file claim management",
+  "version": "1.0.0",
   "author": {
     "name": "Seth Ford",
     "email": "seth.ford@gmail.com"
   },
-  "version": "1.0.0",
-  "repository": "https://github.com/sethdford/claude-toolkit"
+  "repository": "https://github.com/sethdford/claude-toolkit",
+  "homepage": "https://github.com/sethdford/claude-toolkit/tree/main/plugins/team",
+  "license": "MIT",
+  "keywords": [
+    "multi-agent",
+    "coordination",
+    "team",
+    "collaboration",
+    "mcp"
+  ],
+  "engines": {
+    "claude-code": ">=1.0.0"
+  },
+  "dependencies": {
+    "python": ">=3.8"
+  }
 }

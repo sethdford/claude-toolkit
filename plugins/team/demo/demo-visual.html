@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Plugin Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #1a1a2e;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #00d4ff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .terminals {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .terminal {
+            background: #0f0f23;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .terminal-header {
+            background: #2d2d4a;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27ca40; }
+        .terminal-title {
+            color: #888;
+            margin-left: 10px;
+            font-size: 13px;
+        }
+        .terminal-body {
+            padding: 15px;
+            min-height: 300px;
+            color: #e0e0e0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .prompt {
+            color: #00d4ff;
+        }
+        .command {
+            color: #fff;
+        }
+        .output {
+            color: #888;
+        }
+        .success {
+            color: #27ca40;
+        }
+        .broadcast {
+            color: #ffbd2e;
+            background: rgba(255,189,46,0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+        .task {
+            color: #00d4ff;
+        }
+        .agent-alice {
+            color: #ff6b9d;
+        }
+        .agent-bob {
+            color: #4ecdc4;
+        }
+        .hidden {
+            opacity: 0;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .step-indicator {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .step-number {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Team Plugin - Multi-Agent Coordination</h1>
+
+        <div class="terminals">
+            <!-- Terminal 1: Alice (Lead) -->
+            <div class="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                    <span class="terminal-title">alice (team-lead) - Terminal 1</span>
+                </div>
+                <div class="terminal-body" id="terminal-alice">
+                    <div class="line hidden" data-step="1">
+                        <span class="prompt">alice@dev-team $</span> <span class="command">/team status</span>
+                    </div>
+                    <div class="line hidden" data-step="2">
+                        <span class="output">Team: dev-team</span><br>
+                        <span class="output">Agents (2): alice (lead), bob (worker)</span><br>
+                        <span class="output">Tasks: 0 open</span>
+                    </div>
+                    <div class="line hidden" data-step="3">
+                        <span class="prompt">alice@dev-team $</span> <span class="command">/team broadcast "Sprint started!"</span>
+                    </div>
+                    <div class="line hidden" data-step="4">
+                        <span class="success">Broadcast sent to dev-team (2 agents)</span>
+                    </div>
+                    <div class="line hidden" data-step="5">
+                        <span class="prompt">alice@dev-team $</span> <span class="command">/team assign bob "Implement auth"</span>
+                    </div>
+                    <div class="line hidden" data-step="6">
+                        <span class="success">Task assigned to bob (id: f3087e5f...)</span>
+                    </div>
+                    <div class="line hidden" data-step="11">
+                        <div class="broadcast">[Broadcast from bob]: "Auth complete! Ready for review."</div>
+                    </div>
+                    <div class="line hidden" data-step="12">
+                        <span class="prompt">alice@dev-team $</span> <span class="command">/team tasks</span>
+                    </div>
+                    <div class="line hidden" data-step="13">
+                        <span class="task">[resolved] Implement auth -> bob</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal 2: Bob (Worker) -->
+            <div class="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-dot dot-red"></div>
+                    <div class="terminal-dot dot-yellow"></div>
+                    <div class="terminal-dot dot-green"></div>
+                    <span class="terminal-title">bob (worker) - Terminal 2</span>
+                </div>
+                <div class="terminal-body" id="terminal-bob">
+                    <div class="line hidden" data-step="4">
+                        <div class="broadcast">[Broadcast from alice]: "Sprint started!"</div>
+                    </div>
+                    <div class="line hidden" data-step="7">
+                        <span class="prompt">bob@dev-team $</span> <span class="command">/team tasks mine</span>
+                    </div>
+                    <div class="line hidden" data-step="8">
+                        <span class="task">[open] Implement auth -> bob</span>
+                    </div>
+                    <div class="line hidden" data-step="9">
+                        <span class="prompt">bob@dev-team $</span> <span class="command">/team claim src/auth.ts</span>
+                    </div>
+                    <div class="line hidden" data-step="9">
+                        <span class="success">Claimed: src/auth.ts</span>
+                    </div>
+                    <div class="line hidden" data-step="10">
+                        <span class="prompt">bob@dev-team $</span> <span class="command">/team complete f3087e5f</span>
+                    </div>
+                    <div class="line hidden" data-step="10">
+                        <span class="success">Task f3087e5f marked as complete</span>
+                    </div>
+                    <div class="line hidden" data-step="11">
+                        <span class="prompt">bob@dev-team $</span> <span class="command">/team broadcast "Auth complete!"</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-indicator">
+            Step <span class="step-number" id="current-step">0</span> / 13
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const maxStep = 13;
+
+        function showStep(step) {
+            document.querySelectorAll(`[data-step="${step}"]`).forEach(el => {
+                el.classList.remove('hidden');
+                el.classList.add('fade-in');
+            });
+            document.getElementById('current-step').textContent = step;
+        }
+
+        function runDemo() {
+            if (currentStep <= maxStep) {
+                showStep(currentStep);
+                currentStep++;
+                setTimeout(runDemo, 1500);
+            } else {
+                // Loop after pause
+                setTimeout(() => {
+                    document.querySelectorAll('.line').forEach(el => {
+                        el.classList.add('hidden');
+                        el.classList.remove('fade-in');
+                    });
+                    currentStep = 0;
+                    setTimeout(runDemo, 1000);
+                }, 3000);
+            }
+        }
+
+        // Start demo after page load
+        setTimeout(runDemo, 500);
+    </script>
+</body>
+</html>

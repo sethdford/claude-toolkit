@@ -1,186 +1,265 @@
 # Team Plugin
 
-**Multi-instance coordination** - Multiple Claude Code instances working as a team.
+**Multi-agent coordination for Claude Code** - Run multiple Claude instances as a coordinated team.
 
-## What It Does
+![Demo](assets/demo.svg)
 
-Run multiple Claude Code terminals that can:
-- Share tasks between instances
-- Broadcast messages to the team
-- Coordinate work to avoid conflicts
-- Track who's working on what
+## Overview
+
+The Team plugin enables multiple Claude Code terminals to work together:
+
+- **Task Assignment** - Lead assigns tasks to workers
+- **Broadcasting** - Send messages to all team members
+- **File Claims** - Prevent merge conflicts by claiming files
+- **Status Tracking** - See who's online and what they're working on
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│  TERMINAL 1: Team Lead                                          │
+│  TERMINAL 1: alice (team-lead)                                  │
 ├─────────────────────────────────────────────────────────────────┤
-│  > /team broadcast "Sprint started - check your tasks!"         │
+│  > /team broadcast "Sprint started!"                            │
+│  Broadcast sent to dev-team (3 agents)                          │
 │                                                                 │
-│  Broadcast sent to dev-team (2 agents online)                   │
+│  > /team assign bob "Implement authentication"                  │
+│  Task assigned to bob (id: f3087e5f...)                         │
 └─────────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────────┐
-│  TERMINAL 2: Worker                                             │
+│  TERMINAL 2: bob (worker)                                       │
 ├─────────────────────────────────────────────────────────────────┤
-│  [Received broadcast]: "Sprint started - check your tasks!"     │
+│  [Broadcast from alice]: "Sprint started!"                      │
 │                                                                 │
-│  > /team tasks                                                  │
-│  1. [assigned to me] Implement login API                        │
+│  > /team tasks mine                                             │
+│  Tasks (1):                                                     │
+│    [open] Implement authentication -> bob                       │
+│                                                                 │
+│  > /team claim src/auth/handler.ts                              │
+│  Claimed: src/auth/handler.ts                                   │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## Requirements
+## Quick Start
 
-The team plugin requires the `@claude-toolkit/team-server` running locally.
-
-## Installation
-
-### 1. Install the Server
+### 1. Start the Team Server
 
 ```bash
-cd claude-toolkit/packages/team-server
+# Clone and start the collaboration server
+cd ~/Downloads
+git clone https://github.com/sethdford/claude-code-collab.git
+cd claude-code-collab
 npm install
-npm start
+node server.js
 ```
 
-Or install globally:
-```bash
-npm install -g @claude-toolkit/team-server
-claude-team-server start
-```
+Server runs at `http://localhost:3847`
 
 ### 2. Install the Plugin
 
 ```bash
-claude plugin install path/to/claude-toolkit/plugins/team
+claude mcp add team -- python3 /path/to/plugins/team/scripts/mcp-http-bridge.py
 ```
 
-### 3. Configure Terminals
+Or add to your Claude Code settings.
 
-**Terminal 1 (Team Lead):**
+### 3. Launch Team Terminals
+
+**Terminal 1 - Team Lead:**
 ```bash
-export CLAUDE_TEAM_ROLE=lead
-export CLAUDE_TEAM_NAME=dev-team
-claude
+CLAUDE_TEAM_AGENT=alice CLAUDE_TEAM_ROLE=lead CLAUDE_TEAM_NAME=dev-team claude
 ```
 
-**Terminal 2 (Worker):**
+**Terminal 2 - Worker:**
 ```bash
-export CLAUDE_TEAM_ROLE=worker
-export CLAUDE_TEAM_NAME=dev-team
-claude
+CLAUDE_TEAM_AGENT=bob CLAUDE_TEAM_ROLE=worker CLAUDE_TEAM_NAME=dev-team claude
+```
+
+**Terminal 3 - Worker:**
+```bash
+CLAUDE_TEAM_AGENT=carol CLAUDE_TEAM_ROLE=worker CLAUDE_TEAM_NAME=dev-team claude
 ```
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `/team status` | Show team status and online members |
-| `/team broadcast <msg>` | Send message to all team members |
-| `/team tasks` | List tasks (filtered by role) |
+| `/team status` | Show team members and task summary |
+| `/team broadcast <message>` | Send message to all team members |
+| `/team tasks [all\|mine]` | List tasks (optionally filtered) |
 | `/team assign <agent> <task>` | Assign task to team member |
-| `/team complete <task-id>` | Mark task as complete |
-| `/team claim <file>` | Claim a file to avoid conflicts |
+| `/team complete <task-id>` | Mark task as resolved |
+| `/team claim <file>` | Claim file to prevent conflicts |
 
-## How It Works
+## MCP Tools
 
-### Architecture
+The plugin exposes these tools via MCP:
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│  Claude Code Instance 1        Claude Code Instance 2           │
-│  (Team Lead)                   (Worker)                         │
-│       │                              │                          │
-│       └──────────┬───────────────────┘                          │
-│                  │                                              │
-│                  ▼                                              │
-│         ┌─────────────────┐                                     │
-│         │  Team Server    │                                     │
-│         │  (MCP Protocol) │                                     │
-│         │  localhost:3847 │                                     │
-│         └────────┬────────┘                                     │
-│                  │                                              │
-│                  ▼                                              │
-│         ┌─────────────────┐                                     │
-│         │  SQLite DB      │                                     │
-│         │  - Teams        │                                     │
-│         │  - Tasks        │                                     │
-│         │  - Messages     │                                     │
-│         │  - File Claims  │                                     │
-│         └─────────────────┘                                     │
-└─────────────────────────────────────────────────────────────────┘
-```
+| Tool | Description |
+|------|-------------|
+| `team_status` | Get team status and online members |
+| `team_broadcast` | Send message to all team members |
+| `team_tasks` | List tasks with optional filter |
+| `team_assign` | Assign task to agent (lead only) |
+| `team_complete` | Mark task as complete |
+| `team_claim` | Claim file to prevent conflicts |
 
-### MCP Integration
-
-The team server exposes tools via MCP (Model Context Protocol):
-
-```json
-{
-  "tools": [
-    "team_status",
-    "team_broadcast",
-    "team_tasks",
-    "team_assign",
-    "team_complete",
-    "team_claim"
-  ]
-}
-```
-
-### File Conflict Prevention
-
-When a team member claims a file:
-
-```
-Worker 1: /team claim src/auth.ts
-→ File claimed
-
-Worker 2: [editing src/auth.ts]
-→ WARNING: src/auth.ts is claimed by Worker 1
-```
-
-## Configuration
-
-### Environment Variables
+## Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `CLAUDE_TEAM_NAME` | Team identifier | `dev-team` |
+| `CLAUDE_TEAM_AGENT` | Your agent name | `agent-{pid}` |
 | `CLAUDE_TEAM_ROLE` | `lead` or `worker` | `worker` |
-| `CLAUDE_TEAM_AGENT` | Agent display name | `agent-{random}` |
-| `CLAUDE_TEAM_SERVER` | Server URL | `http://localhost:3847` |
+| `CLAUDE_TEAM_NAME` | Team identifier | `dev-team` |
+| `TEAM_SERVER_URL` | Server URL | `http://localhost:3847` |
 
-### Server Configuration
+## Architecture
 
-Create `team-server.config.json`:
-
-```json
-{
-  "port": 3847,
-  "database": "~/.claude-toolkit/team.db",
-  "maxTeamSize": 10,
-  "taskTimeout": "24h"
-}
+```
+┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
+│  Claude (alice)  │     │  Claude (bob)    │     │  Claude (carol)  │
+│  [team-lead]     │     │  [worker]        │     │  [worker]        │
+└────────┬─────────┘     └────────┬─────────┘     └────────┬─────────┘
+         │                        │                        │
+         │    MCP Bridge          │    MCP Bridge          │    MCP Bridge
+         │    (Python)            │    (Python)            │    (Python)
+         │                        │                        │
+         └────────────────────────┼────────────────────────┘
+                                  │
+                                  ▼
+                    ┌─────────────────────────┐
+                    │     Team Server         │
+                    │     (Node.js)           │
+                    │     localhost:3847      │
+                    ├─────────────────────────┤
+                    │  - REST API             │
+                    │  - WebSocket (real-time)│
+                    │  - JWT Authentication   │
+                    └────────────┬────────────┘
+                                 │
+                                 ▼
+                    ┌─────────────────────────┐
+                    │     SQLite Database     │
+                    │  - agents               │
+                    │  - tasks                │
+                    │  - messages             │
+                    │  - file claims          │
+                    └─────────────────────────┘
 ```
 
 ## Use Cases
 
 ### Parallel Feature Development
-- Lead assigns different features to workers
-- Workers implement independently
-- Lead reviews and integrates
+1. Lead creates feature tasks
+2. Assigns different components to workers
+3. Workers claim files before editing
+4. Workers broadcast when ready for review
+5. Lead reviews and integrates
 
 ### Code Review Workflow
-- Worker completes feature
-- Worker broadcasts "Ready for review"
-- Lead reviews and provides feedback
+1. Worker completes implementation
+2. Worker broadcasts "Ready for review: PR #123"
+3. Lead reviews and provides feedback
+4. Worker addresses feedback
+5. Lead merges
 
-### Pair Programming
-- Two instances work on same feature
-- File claims prevent conflicts
-- Broadcast for real-time coordination
+### Bug Bash
+1. Lead creates bug tasks from issue tracker
+2. Workers claim bugs
+3. Workers broadcast blockers
+4. Lead reassigns or helps unblock
+
+## Demo
+
+Run the E2E demo to see team coordination in action:
+
+```bash
+./demo/e2e-demo.sh
+```
+
+This simulates alice, bob, and carol coordinating through:
+- Connecting to team
+- Broadcasting messages
+- Assigning tasks
+- Claiming files
+- Completing tasks
+
+## File Structure
+
+```
+plugins/team/
+├── .claude-plugin/
+│   └── plugin.json          # Plugin manifest
+├── .mcp/
+│   └── .mcp.json            # MCP server configuration
+├── commands/
+│   └── team.md              # /team command definition
+├── hooks/
+│   ├── hooks.json           # Hook definitions
+│   ├── start-server.sh      # Check server status
+│   └── team-connect.sh      # Auto-connect on session start
+├── scripts/
+│   ├── mcp-http-bridge.py   # MCP protocol bridge
+│   ├── check-messages.sh    # Check for unread messages
+│   └── file-coordinator.sh  # File-based fallback (no server)
+├── demo/
+│   └── e2e-demo.sh          # End-to-end demonstration
+├── assets/
+│   └── demo.svg             # Animated demo
+└── README.md
+```
+
+## Troubleshooting
+
+### Server not running
+```
+Error: Connection failed
+```
+Start the team server: `node server.js` in the claude-code-collab directory.
+
+### Agent not found
+```
+Error: Agent bob not found
+```
+The target agent must connect to the team before receiving tasks.
+
+### MCP tools not available
+Ensure the plugin is installed and the MCP bridge is configured:
+```bash
+claude mcp list  # Should show 'team' server
+```
+
+## Development
+
+### Testing the MCP Bridge
+
+```bash
+# Test initialization
+echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | \
+  TEAM_NAME=test AGENT_NAME=test python3 scripts/mcp-http-bridge.py
+
+# Test tools/list
+echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | \
+  TEAM_NAME=test AGENT_NAME=test python3 scripts/mcp-http-bridge.py
+```
+
+### Server API
+
+The team server exposes a REST API:
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check |
+| `/auth` | POST | Authenticate agent |
+| `/teams/:team/agents` | GET | List team members |
+| `/teams/:team/tasks` | GET | List team tasks |
+| `/teams/:team/broadcast` | POST | Send broadcast |
+| `/tasks` | POST | Create task |
+| `/tasks/:id` | PATCH | Update task |
 
 ## Credits
 
-Based on [claude-code-collab](https://github.com/sethdford/claude-code-collab), converted to MCP architecture.
+- Server based on [claude-code-collab](https://github.com/sethdford/claude-code-collab)
+- Part of [claude-toolkit](https://github.com/sethdford/claude-toolkit)
+
+## License
+
+MIT

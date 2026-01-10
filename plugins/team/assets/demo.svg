@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <style>
+    .terminal { fill: #0f0f23; }
+    .header { fill: #2d2d4a; }
+    .text { font-family: Monaco, monospace; font-size: 12px; }
+    .prompt { fill: #00d4ff; }
+    .command { fill: #ffffff; }
+    .output { fill: #888888; }
+    .success { fill: #27ca40; }
+    .broadcast { fill: #ffbd2e; }
+    .title { fill: #888888; font-size: 11px; }
+    .dot-red { fill: #ff5f56; }
+    .dot-yellow { fill: #ffbd2e; }
+    .dot-green { fill: #27ca40; }
+    .main-title { fill: #00d4ff; font-size: 18px; font-weight: bold; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .step1 { animation: fadeIn 0.5s ease 0.5s both; }
+    .step2 { animation: fadeIn 0.5s ease 1.5s both; }
+    .step3 { animation: fadeIn 0.5s ease 2.5s both; }
+    .step4 { animation: fadeIn 0.5s ease 3.5s both; }
+    .step5 { animation: fadeIn 0.5s ease 4.5s both; }
+    .step6 { animation: fadeIn 0.5s ease 5.5s both; }
+    .step7 { animation: fadeIn 0.5s ease 6.5s both; }
+    .step8 { animation: fadeIn 0.5s ease 7.5s both; }
+  </style>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="#1a1a2e"/>
+
+  <!-- Title -->
+  <text x="400" y="30" text-anchor="middle" class="main-title">Team Plugin - Multi-Agent Coordination</text>
+
+  <!-- Terminal 1: Alice -->
+  <g transform="translate(20, 50)">
+    <rect class="terminal" width="370" height="200" rx="8"/>
+    <rect class="header" width="370" height="28" rx="8"/>
+    <circle class="dot-red" cx="15" cy="14" r="5"/>
+    <circle class="dot-yellow" cx="32" cy="14" r="5"/>
+    <circle class="dot-green" cx="49" cy="14" r="5"/>
+    <text x="70" y="18" class="title">alice (team-lead) - Terminal 1</text>
+
+    <!-- Content -->
+    <g class="step1">
+      <text x="15" y="50" class="text prompt">alice@dev-team $</text>
+      <text x="130" y="50" class="text command">/team status</text>
+    </g>
+    <g class="step2">
+      <text x="15" y="70" class="text output">Team: dev-team | Agents: 2 | Tasks: 0</text>
+    </g>
+    <g class="step3">
+      <text x="15" y="95" class="text prompt">alice@dev-team $</text>
+      <text x="130" y="95" class="text command">/team broadcast "Sprint started!"</text>
+    </g>
+    <g class="step4">
+      <text x="15" y="115" class="text success">Broadcast sent to dev-team (2 agents)</text>
+    </g>
+    <g class="step5">
+      <text x="15" y="140" class="text prompt">alice@dev-team $</text>
+      <text x="130" y="140" class="text command">/team assign bob "Implement auth"</text>
+    </g>
+    <g class="step6">
+      <text x="15" y="160" class="text success">Task assigned to bob (id: f3087e5f...)</text>
+    </g>
+    <g class="step8">
+      <text x="15" y="185" class="text broadcast">[bob]: "Auth complete! Ready for review."</text>
+    </g>
+  </g>
+
+  <!-- Terminal 2: Bob -->
+  <g transform="translate(410, 50)">
+    <rect class="terminal" width="370" height="200" rx="8"/>
+    <rect class="header" width="370" height="28" rx="8"/>
+    <circle class="dot-red" cx="15" cy="14" r="5"/>
+    <circle class="dot-yellow" cx="32" cy="14" r="5"/>
+    <circle class="dot-green" cx="49" cy="14" r="5"/>
+    <text x="70" y="18" class="title">bob (worker) - Terminal 2</text>
+
+    <!-- Content -->
+    <g class="step4">
+      <text x="15" y="50" class="text broadcast">[alice]: "Sprint started!"</text>
+    </g>
+    <g class="step6">
+      <text x="15" y="75" class="text prompt">bob@dev-team $</text>
+      <text x="115" y="75" class="text command">/team tasks mine</text>
+    </g>
+    <g class="step6">
+      <text x="15" y="95" class="text output">[open] Implement auth -> bob</text>
+    </g>
+    <g class="step7">
+      <text x="15" y="120" class="text prompt">bob@dev-team $</text>
+      <text x="115" y="120" class="text command">/team claim src/auth.ts</text>
+    </g>
+    <g class="step7">
+      <text x="15" y="140" class="text success">Claimed: src/auth.ts</text>
+    </g>
+    <g class="step8">
+      <text x="15" y="165" class="text prompt">bob@dev-team $</text>
+      <text x="115" y="165" class="text command">/team complete f3087e5f</text>
+    </g>
+    <g class="step8">
+      <text x="15" y="185" class="text success">Task marked as complete</text>
+    </g>
+  </g>
+
+  <!-- Architecture diagram -->
+  <g transform="translate(20, 270)">
+    <rect class="terminal" width="760" height="210" rx="8"/>
+    <rect class="header" width="760" height="28" rx="8"/>
+    <text x="15" y="18" class="title">Architecture</text>
+
+    <!-- Boxes -->
+    <rect x="50" y="50" width="120" height="50" fill="#2d2d4a" rx="5"/>
+    <text x="110" y="72" text-anchor="middle" class="text" fill="#ff6b9d">Claude (alice)</text>
+    <text x="110" y="88" text-anchor="middle" class="text output">team-lead</text>
+
+    <rect x="200" y="50" width="120" height="50" fill="#2d2d4a" rx="5"/>
+    <text x="260" y="72" text-anchor="middle" class="text" fill="#4ecdc4">Claude (bob)</text>
+    <text x="260" y="88" text-anchor="middle" class="text output">worker</text>
+
+    <rect x="350" y="50" width="120" height="50" fill="#2d2d4a" rx="5"/>
+    <text x="410" y="72" text-anchor="middle" class="text" fill="#27ca40">Claude (carol)</text>
+    <text x="410" y="88" text-anchor="middle" class="text output">worker</text>
+
+    <!-- Server -->
+    <rect x="200" y="130" width="200" height="60" fill="#1a365d" rx="5" stroke="#00d4ff" stroke-width="2"/>
+    <text x="300" y="155" text-anchor="middle" class="text" fill="#00d4ff">Team Server</text>
+    <text x="300" y="175" text-anchor="middle" class="text output">localhost:3847</text>
+
+    <!-- Database -->
+    <rect x="520" y="130" width="150" height="60" fill="#2d2d4a" rx="5"/>
+    <text x="595" y="155" text-anchor="middle" class="text" fill="#888">SQLite DB</text>
+    <text x="595" y="175" text-anchor="middle" class="text output">tasks, messages</text>
+
+    <!-- Lines -->
+    <line x1="110" y1="100" x2="260" y2="130" stroke="#444" stroke-width="2"/>
+    <line x1="260" y1="100" x2="300" y2="130" stroke="#444" stroke-width="2"/>
+    <line x1="410" y1="100" x2="340" y2="130" stroke="#444" stroke-width="2"/>
+    <line x1="400" y1="160" x2="520" y2="160" stroke="#444" stroke-width="2"/>
+  </g>
+</svg>
