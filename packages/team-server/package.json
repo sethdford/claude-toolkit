@@ -1,0 +1,26 @@
+{
+  "name": "@claude-toolkit/team-server",
+  "version": "1.0.0",
+  "description": "MCP server for multi-instance Claude Code team coordination",
+  "main": "src/server.py",
+  "scripts": {
+    "start": "python3 src/server.py",
+    "test": "python3 -m pytest src/"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "mcp",
+    "team",
+    "collaboration"
+  ],
+  "author": "Seth Ford <seth.ford@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "python": ">=3.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sethdford/claude-toolkit"
+  }
+}

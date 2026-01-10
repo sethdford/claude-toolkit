@@ -1,0 +1,10 @@
+{
+  "name": "memory",
+  "description": "Cross-session learning and recall - remember decisions, recall solutions, maintain state",
+  "author": {
+    "name": "Seth Ford",
+    "email": "seth.ford@gmail.com"
+  },
+  "version": "1.0.0",
+  "repository": "https://github.com/sethdford/claude-toolkit"
+}

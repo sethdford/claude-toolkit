@@ -1,0 +1,12 @@
+{
+  "hooks": [
+    {
+      "event": "PreToolUse",
+      "matcher": {
+        "tool_name": "Read"
+      },
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-read-enforcer.sh",
+      "timeout_ms": 5000
+    }
+  ]
+}

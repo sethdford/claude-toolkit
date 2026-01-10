@@ -1,0 +1,9 @@
+{
+  "hooks": [
+    {
+      "event": "PreCompact",
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/pre-compact-save.sh",
+      "timeout_ms": 10000
+    }
+  ]
+}

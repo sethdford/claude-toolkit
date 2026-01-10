@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "team": {
+      "command": "npx",
+      "args": ["@claude-toolkit/team-server"],
+      "env": {
+        "TEAM_NAME": "${CLAUDE_TEAM_NAME:-dev-team}",
+        "AGENT_ROLE": "${CLAUDE_TEAM_ROLE:-worker}",
+        "AGENT_NAME": "${CLAUDE_TEAM_AGENT:-}"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "workflows",
+  "description": "Pre-built development workflows - /fix, /build, /explore, /review with 10 consolidated agents",
+  "author": {
+    "name": "Seth Ford",
+    "email": "seth.ford@gmail.com"
+  },
+  "version": "1.0.0",
+  "repository": "https://github.com/sethdford/claude-toolkit"
+}
