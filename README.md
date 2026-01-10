@@ -13,32 +13,51 @@ This toolkit extracts the best ideas from three projects:
 - **[claude-code-collab](https://github.com/sethdford/claude-code-collab)** - Multi-instance coordination
 - **[Continuous-Claude-v3](https://github.com/sethdford/Continuous-Claude-v3)** - Memory, analysis, workflows
 
-## Installation Tiers
+## Installation
+
+### Quick Install (Recommended)
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/sethdford/claude-toolkit.git
+cd claude-toolkit
+
+# 2. Add as a local marketplace
+claude plugin marketplace add .
+
+# 3. Install plugins you want
+claude plugin install tldr@claude-toolkit
+claude plugin install memory@claude-toolkit
+claude plugin install wave@claude-toolkit
+claude plugin install workflows@claude-toolkit
+claude plugin install team@claude-toolkit
+
+# 4. IMPORTANT: Restart Claude Code to load plugins
+# Exit current session and start a new one
+```
+
+### Installation Tiers
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│  TIER 1: Individual Plugins (Zero Dependencies)                     │
+│  TIER 1: Lite (Memory + Analysis)                                   │
 │  ─────────────────────────────────────────────────────────────────  │
-│  Install any plugin independently:                                  │
-│                                                                     │
-│  claude plugin install claude-toolkit/tldr      # Code analysis     │
-│  claude plugin install claude-toolkit/memory    # Cross-session     │
-│  claude plugin install claude-toolkit/wave      # Parallel exec     │
-│  claude plugin install claude-toolkit/workflows # /fix, /build      │
+│  claude plugin install tldr@claude-toolkit                          │
+│  claude plugin install memory@claude-toolkit                        │
 ├─────────────────────────────────────────────────────────────────────┤
-│  TIER 2: Bundles                                                    │
+│  TIER 2: Standard (+ Workflows)                                     │
 │  ─────────────────────────────────────────────────────────────────  │
-│  claude plugin install claude-toolkit/lite      # tldr + memory     │
-│  claude plugin install claude-toolkit/standard  # + workflows       │
-│  claude plugin install claude-toolkit/full      # + team coord      │
+│  claude plugin install wave@claude-toolkit                          │
+│  claude plugin install workflows@claude-toolkit                     │
 ├─────────────────────────────────────────────────────────────────────┤
-│  TIER 3: Team Coordination (Requires Server)                        │
+│  TIER 3: Full (+ Team Coordination)                                 │
 │  ─────────────────────────────────────────────────────────────────  │
-│  npm install -g @claude-toolkit/team-server                         │
-│  claude-team-server start                                           │
-│  claude plugin install claude-toolkit/team                          │
+│  claude plugin install team@claude-toolkit                          │
+│  python3 packages/team-server/src/server.py  # Run team server      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+> **Note:** After installing plugins, you must restart Claude Code for them to take effect.
 
 ---
 
@@ -171,41 +190,26 @@ Multiple Claude Code instances working as a team.
 
 ## Quick Start
 
-### Minimal Setup (5 minutes)
-
 ```bash
-# Install just TLDR for token savings
-git clone https://github.com/sethdford/claude-toolkit.git
-claude plugin install ~/claude-toolkit/plugins/tldr
-```
-
-### Standard Setup (10 minutes)
-
-```bash
+# Clone and setup marketplace
 git clone https://github.com/sethdford/claude-toolkit.git
 cd claude-toolkit
+claude plugin marketplace add .
 
-# Install core plugins
-claude plugin install ./plugins/tldr
-claude plugin install ./plugins/memory
-claude plugin install ./plugins/workflows
+# Install all plugins
+claude plugin install tldr@claude-toolkit
+claude plugin install memory@claude-toolkit
+claude plugin install wave@claude-toolkit
+claude plugin install workflows@claude-toolkit
+claude plugin install team@claude-toolkit
 
 # Initialize memory database
-./scripts/init-memory.sh
-```
+./plugins/memory/scripts/memory.sh init
 
-### Full Setup (20 minutes)
-
-```bash
-git clone https://github.com/sethdford/claude-toolkit.git
-cd claude-toolkit
-
-# Install everything
-./scripts/install-all.sh
-
-# Start team server (optional)
-npm install -g @claude-toolkit/team-server
-claude-team-server start
+# RESTART Claude Code, then test:
+# /remember "test learning"
+# /recall test
+# /workflow
 ```
 
 ---
