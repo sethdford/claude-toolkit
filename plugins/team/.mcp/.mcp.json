@@ -1,12 +1,13 @@
 {
   "mcpServers": {
     "team": {
-      "command": "npx",
-      "args": ["@claude-toolkit/team-server"],
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/mcp-http-bridge.py"],
       "env": {
-        "TEAM_NAME": "${CLAUDE_TEAM_NAME:-dev-team}",
+        "TEAM_SERVER_URL": "http://localhost:3456",
+        "TEAM_NAME": "${CLAUDE_TEAM_NAME:-default}",
         "AGENT_ROLE": "${CLAUDE_TEAM_ROLE:-worker}",
-        "AGENT_NAME": "${CLAUDE_TEAM_AGENT:-}"
+        "AGENT_NAME": "${CLAUDE_TEAM_AGENT:-claude-agent}"
       }
     }
   }
