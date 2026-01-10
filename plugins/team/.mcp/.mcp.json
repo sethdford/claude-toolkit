@@ -1,14 +1,8 @@
 {
   "mcpServers": {
     "team": {
-      "command": "python3",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/mcp-http-bridge.py"],
-      "env": {
-        "TEAM_SERVER_URL": "http://localhost:3847",
-        "TEAM_NAME": "${CLAUDE_TEAM_NAME:-default}",
-        "AGENT_ROLE": "${CLAUDE_TEAM_ROLE:-worker}",
-        "AGENT_NAME": "${CLAUDE_TEAM_AGENT:-claude-agent}"
-      }
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/mcp-bridge-wrapper.sh",
+      "args": []
     }
   }
 }
