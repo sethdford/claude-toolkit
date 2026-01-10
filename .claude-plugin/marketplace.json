@@ -1,0 +1,36 @@
+{
+  "name": "claude-toolkit",
+  "description": "Claude Toolkit - Modular plugins for enhanced Claude Code workflows",
+  "version": "1.0.0",
+  "owner": {
+    "name": "sethdford",
+    "url": "https://github.com/sethdford"
+  },
+  "plugins": [
+    {
+      "name": "tldr",
+      "description": "5-layer code analysis for efficient context usage",
+      "source": "./plugins/tldr"
+    },
+    {
+      "name": "memory",
+      "description": "Cross-session learning and handoffs",
+      "source": "./plugins/memory"
+    },
+    {
+      "name": "wave",
+      "description": "Parallel task orchestration via waves",
+      "source": "./plugins/wave"
+    },
+    {
+      "name": "workflows",
+      "description": "Development workflows with 10 specialized agents",
+      "source": "./plugins/workflows"
+    },
+    {
+      "name": "team",
+      "description": "Multi-instance team coordination",
+      "source": "./plugins/team"
+    }
+  ]
+}
