@@ -17,6 +17,16 @@ This toolkit extracts the best ideas from three projects:
 
 ### Quick Install (Recommended)
 
+**Straight from GitHub — no clone needed:**
+
+```bash
+claude plugin marketplace add sethdford/claude-toolkit
+claude plugin install compound-loop@claude-toolkit   # or any plugin below
+# Restart Claude Code to load.
+```
+
+**Or clone for local development:**
+
 ```bash
 # 1. Clone the repository
 git clone https://github.com/sethdford/claude-toolkit.git
@@ -31,6 +41,7 @@ claude plugin install memory@claude-toolkit
 claude plugin install wave@claude-toolkit
 claude plugin install workflows@claude-toolkit
 claude plugin install team@claude-toolkit
+claude plugin install compound-loop@claude-toolkit
 
 # 4. IMPORTANT: Restart Claude Code to load plugins
 # Exit current session and start a new one
@@ -106,6 +117,26 @@ The system also learns automatically from your sessions via the memory-extractor
 | Session handoffs | Resume where you left off |
 
 [Full documentation →](plugins/memory/README.md)
+
+---
+
+### compound-loop - Self-Improving Loop
+
+Every session leaves the next one **smarter**. A `/compound` skill, an independent `verifier` subagent that runs your tests itself, and a per-project `STATE.md` — enforcing **fail → investigate → verify → distill → consult**.
+
+```bash
+/compound-loop:compound          # close out a task: verify, then distill a CONFIRMED lesson
+/compound-loop:compound-nightly  # optional unattended maintenance (schedule it nightly)
+```
+
+| Feature | Description |
+|---------|-------------|
+| Independent verifier | Runs tests/lint itself, instructed to reject — defeats "Verifier Theater" |
+| Durable STATE.md | Per-project facts, rules, open failures, resume pointer |
+| Gated distillation | A lesson is written only after a verifier PASS |
+| Travels via memory | Cross-project rules land in `MEMORY.md`, auto-loaded next session |
+
+[Full documentation →](plugins/compound-loop/README.md)
 
 ---
 
@@ -202,6 +233,7 @@ claude plugin install memory@claude-toolkit
 claude plugin install wave@claude-toolkit
 claude plugin install workflows@claude-toolkit
 claude plugin install team@claude-toolkit
+claude plugin install compound-loop@claude-toolkit
 
 # Initialize memory database
 ./plugins/memory/scripts/memory.sh init
@@ -223,7 +255,8 @@ claude-toolkit/
 │   ├── memory/                 # Cross-session memory
 │   ├── wave/                   # Parallel orchestration
 │   ├── workflows/              # /fix, /build, /explore
-│   └── team/                   # Multi-instance coordination
+│   ├── team/                   # Multi-instance coordination
+│   └── compound-loop/          # Self-improving loop (skill + verifier + STATE.md)
 ├── packages/                   # Standalone tools
 │   ├── tldr-core/              # TLDR CLI (Python)
 │   ├── memory-core/            # Memory library (Python)
@@ -247,7 +280,8 @@ This toolkit consolidates work from:
 Inspired by:
 - [Ralph Wiggum Technique](https://ghuntley.com/ralph/) by Geoffrey Huntley
 - [obra/superpowers](https://github.com/obra/superpowers) - Agent orchestration patterns
-- [Anthropic](https://anthropic.com) - Claude Code
+- [loop-engineering](https://github.com/cobusgreyling/loop-engineering) by Cobus Greyling - compound-loop primitives & the "Verifier Theater" failure mode
+- [Anthropic](https://anthropic.com) - Claude Code, [sub-agents](https://docs.anthropic.com/en/docs/claude-code/sub-agents) & [memory-tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool) docs
 
 ---
 
