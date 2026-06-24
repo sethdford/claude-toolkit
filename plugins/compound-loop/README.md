@@ -55,6 +55,10 @@ Schedule the `compound-nightly` skill to run unattended (Claude Code scheduled t
 ~200-line / 25 KB auto-load budget. It is strictly local: no source edits, no pushes, no
 messages.
 
+To set it up, `/schedule` it as a recurring task (e.g. daily around 3:41 AM), or just run
+`/compound-loop:compound-nightly` by hand whenever `MEMORY.md` grows. It needs no setup to use
+the plugin — it's purely optional maintenance.
+
 ## What it deliberately avoids
 
 - **No hook-based "free" verifier** — real verification costs a real subagent; there is no
@@ -66,7 +70,7 @@ messages.
 
 ## First run
 
-After install, **restart Claude Code**, then in any project:
+After install, **restart Claude Code** (Cmd+Q, then reopen — plugins load at startup), then in any project:
 
 ```
 /compound-loop:compound
@@ -76,7 +80,8 @@ If no `STATE.md` exists, the skill creates one from the bundled
 [`STATE.template.md`](skills/compound/STATE.template.md). The verify step dispatches the
 `verifier` subagent, which runs your project's tests/lint and returns PASS/FAIL with evidence.
 Nothing is written to memory until it passes. See a filled-in example in
-[`examples/STATE.example.md`](examples/STATE.example.md).
+[`examples/STATE.example.md`](examples/STATE.example.md), and the failure/escalation path in
+[`examples/STATE.example-blocked.md`](examples/STATE.example-blocked.md).
 
 ## Local copy vs. plugin
 

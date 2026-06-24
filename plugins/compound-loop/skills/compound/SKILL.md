@@ -14,8 +14,9 @@ Create a TodoWrite item per step below and work them in order.
 
 ## Step 0 — CONSULT (read before doing)
 
-- Read `STATE.md` at the repo root if it exists. If it doesn't and this is a real project,
-  create one from this plugin's `STATE.template.md`.
+- Read `STATE.md` at the repo root if it exists. If it doesn't exist and this is a real
+  project, create one from the bundled `STATE.template.md` before proceeding (do this
+  automatically — don't ask).
 - Skim your Claude Code memory (the `MEMORY.md` index is auto-loaded into sessions). Pull the
   "Verified facts" and "General rules" into your working plan so you don't re-derive what's
   already known.
@@ -29,7 +30,9 @@ Create a TodoWrite item per step below and work them in order.
 
 ## Step 3 — VERIFY (independent, max 3 cycles)
 
-Dispatch the **`verifier`** subagent (shipped with this plugin) — do NOT grade your own work.
+Dispatch the **`verifier`** subagent shipped with this plugin — do NOT grade your own work.
+(It registers as `verifier`, or as `compound-loop:verifier` when installed as a plugin; either
+name resolves.)
 
 ```
 Agent(subagent_type: "verifier", prompt: "<what changed, the rubric/acceptance criteria,
