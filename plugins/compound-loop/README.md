@@ -64,6 +64,34 @@ messages.
 - **No overclaiming** — independent verification is framed as mitigating *Verifier Theater*,
   not as empirically "superior" to self-critique.
 
+## First run
+
+After install, **restart Claude Code**, then in any project:
+
+```
+/compound-loop:compound
+```
+
+If no `STATE.md` exists, the skill creates one from the bundled
+[`STATE.template.md`](skills/compound/STATE.template.md). The verify step dispatches the
+`verifier` subagent, which runs your project's tests/lint and returns PASS/FAIL with evidence.
+Nothing is written to memory until it passes. See a filled-in example in
+[`examples/STATE.example.md`](examples/STATE.example.md).
+
+## Local copy vs. plugin
+
+The skill and agent are plain files, so you can also keep a personal copy under
+`~/.claude/skills/` and `~/.claude/agents/` (invoked as `/compound` and the `verifier` agent).
+The plugin's versions are namespaced (`/compound-loop:compound`, `/compound-loop:compound-nightly`),
+so the two **coexist without colliding**. Pick one as your source of truth to avoid drift —
+most people just install the plugin.
+
+## Uninstall
+
+```
+/plugin uninstall compound-loop@claude-toolkit
+```
+
 ## Credits
 
 Patterns adapted from [`cobusgreyling/loop-engineering`](https://github.com/cobusgreyling/loop-engineering)
