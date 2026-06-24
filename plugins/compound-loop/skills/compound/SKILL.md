@@ -15,8 +15,28 @@ Create a TodoWrite item per step below and work them in order.
 ## Step 0 — CONSULT (read before doing)
 
 - Read `STATE.md` at the repo root if it exists. If it doesn't exist and this is a real
-  project, create one from the bundled `STATE.template.md` before proceeding (do this
-  automatically — don't ask).
+  project, create it (automatically — don't ask) with exactly these sections:
+
+```markdown
+# Project memory · <PROJECT NAME>
+
+## Now
+<!-- what we're actively working on -->
+## Verified facts
+<!-- stage 3: things we stopped guessing about, each with how it was verified -->
+## General rules
+<!-- stage 4: distilled rules that apply beyond the specific case -->
+## Open failures
+<!-- stages 1-2: symptom · hypothesis · reproduction (command or file:line) -->
+## Lessons learned
+<!-- stage 4 distillations not yet promoted to rules -->
+## Waiting for human
+<!-- blocked items after 3 failed verify cycles: what's blocked · tried · needed -->
+## Last session
+<!-- stage 5 resume pointer: timestamp · what landed · what's next -->
+```
+
+(The same skeleton also ships as `STATE.template.md` beside this skill, with fuller comments.)
 - Skim your Claude Code memory (the `MEMORY.md` index is auto-loaded into sessions). Pull the
   "Verified facts" and "General rules" into your working plan so you don't re-derive what's
   already known.
