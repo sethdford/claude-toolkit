@@ -18,8 +18,10 @@ code — it promotes already-verified outcomes into durable rules and keeps memo
    **General rules** *only* when there's concrete evidence the fix holds (tests passing, a
    merged commit). Never invent a lesson. If a fix looks done but you can't confirm it, leave
    it and note it under **Waiting for human**. Update **Last session** with the date.
-3. **Memory hygiene.** If `MEMORY.md` exceeds ~200 lines / 25 KB, consolidate it (e.g. the
-   `consolidate-memory` skill) so it still auto-loads into subagents.
+3. **Memory hygiene.** If `MEMORY.md` exceeds ~200 lines / 25 KB, consolidate it: merge
+   duplicate rules, drop stale entries, and push detail into per-topic files, so the index
+   still auto-loads into subagents. (If a memory-consolidation skill is available in your
+   setup, you may use it instead.)
 4. **Digest.** Append one dated line of what changed to a log (e.g.
    `~/.claude/logs/compound-nightly.md`). If nothing to do, log "idle — no history yet".
 

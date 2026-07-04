@@ -21,7 +21,7 @@ This toolkit extracts the best ideas from three projects:
 
 ```bash
 claude plugin marketplace add sethdford/claude-toolkit
-claude plugin install compound-loop@claude-toolkit   # or any plugin listed below
+claude plugin install compound-loop@claude-toolkit   # or any plugin below
 # Restart Claude Code to load.
 ```
 
