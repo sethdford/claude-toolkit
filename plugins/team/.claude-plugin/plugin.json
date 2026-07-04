@@ -15,11 +15,5 @@
     "team",
     "collaboration",
     "mcp"
-  ],
-  "engines": {
-    "claude-code": ">=1.0.0"
-  },
-  "dependencies": {
-    "python": ">=3.8"
-  }
+  ]
 }

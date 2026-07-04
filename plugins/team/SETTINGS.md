@@ -19,13 +19,12 @@ Add these to your Claude Code configuration (`~/.claude/settings.json` or projec
   },
   "mcpServers": {
     "team": {
-      "command": "python3",
-      "args": ["/path/to/plugins/team/scripts/mcp-http-bridge.py"],
+      "command": "/path/to/plugins/team/scripts/mcp-bridge-wrapper.sh",
       "env": {
         "TEAM_SERVER_URL": "http://localhost:3847",
-        "TEAM_NAME": "${CLAUDE_TEAM_NAME:-dev-team}",
-        "AGENT_ROLE": "${CLAUDE_TEAM_ROLE:-worker}",
-        "AGENT_NAME": "${CLAUDE_TEAM_AGENT:-agent}"
+        "CLAUDE_TEAM_NAME": "dev-team",
+        "CLAUDE_TEAM_ROLE": "worker",
+        "CLAUDE_TEAM_AGENT": "agent"
       }
     }
   }

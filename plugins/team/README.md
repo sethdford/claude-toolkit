@@ -56,7 +56,7 @@ Server runs at `http://localhost:3847`
 ### 2. Install the Plugin
 
 ```bash
-claude mcp add team -- python3 /path/to/plugins/team/scripts/mcp-http-bridge.py
+claude mcp add team -- /path/to/plugins/team/scripts/mcp-bridge-wrapper.sh
 ```
 
 Or add to your Claude Code settings.
@@ -120,7 +120,7 @@ The plugin exposes these tools via MCP:
 └────────┬─────────┘     └────────┬─────────┘     └────────┬─────────┘
          │                        │                        │
          │    MCP Bridge          │    MCP Bridge          │    MCP Bridge
-         │    (Python)            │    (Python)            │    (Python)
+         │    (Bash/jq)           │    (Bash/jq)           │    (Bash/jq)
          │                        │                        │
          └────────────────────────┼────────────────────────┘
                                   │
@@ -197,7 +197,8 @@ plugins/team/
 │   ├── start-server.sh      # Check server status
 │   └── team-connect.sh      # Auto-connect on session start
 ├── scripts/
-│   ├── mcp-http-bridge.py   # MCP protocol bridge
+│   ├── mcp-http-bridge.sh   # MCP protocol bridge
+│   ├── mcp-bridge-wrapper.sh# Wrapper for environment setup
 │   ├── check-messages.sh    # Check for unread messages
 │   └── file-coordinator.sh  # File-based fallback (no server)
 ├── demo/
@@ -205,6 +206,24 @@ plugins/team/
 ├── assets/
 │   └── demo.svg             # Animated demo
 └── README.md
+```
+
+## Requirements
+
+- **jq** - JSON processor (required for all scripts)
+- **curl** - HTTP client (standard on macOS/Linux)
+- **Node.js** - For the team server
+
+Install jq:
+```bash
+# macOS
+brew install jq
+
+# Ubuntu/Debian
+apt-get install jq
+
+# Other
+https://jqlang.github.io/jq/download/
 ```
 
 ## Troubleshooting
@@ -234,11 +253,11 @@ claude mcp list  # Should show 'team' server
 ```bash
 # Test initialization
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | \
-  TEAM_NAME=test AGENT_NAME=test python3 scripts/mcp-http-bridge.py
+  TEAM_NAME=test AGENT_NAME=test bash scripts/mcp-http-bridge.sh
 
 # Test tools/list
 echo '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' | \
-  TEAM_NAME=test AGENT_NAME=test python3 scripts/mcp-http-bridge.py
+  TEAM_NAME=test AGENT_NAME=test bash scripts/mcp-http-bridge.sh
 ```
 
 ### Server API

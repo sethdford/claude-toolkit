@@ -5,7 +5,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BRIDGE="${SCRIPT_DIR}/../scripts/mcp-http-bridge.py"
+BRIDGE="${SCRIPT_DIR}/../scripts/mcp-http-bridge.sh"
 SERVER_URL="http://localhost:3847"
 TEAM_NAME="demo-team-$(date +%s)"
 
@@ -43,8 +43,8 @@ call_mcp_tool() {
         TEAM_NAME="$TEAM_NAME" \
         AGENT_NAME="$agent_name" \
         AGENT_ROLE="$agent_role" \
-        python3 "$BRIDGE" 2>/dev/null | \
-        python3 -c "import sys,json; r=json.load(sys.stdin); print(r.get('result',{}).get('content',[{}])[0].get('text','Error'))"
+        bash "$BRIDGE" 2>/dev/null | \
+        jq -r '.result.content[0].text // "Error"'
 }
 
 # Function to connect agent (initialize MCP)
@@ -57,7 +57,7 @@ connect_agent() {
         TEAM_NAME="$TEAM_NAME" \
         AGENT_NAME="$agent_name" \
         AGENT_ROLE="$agent_role" \
-        python3 "$BRIDGE" 2>&1 | grep -q "protocolVersion" && echo "Connected" || echo "Failed"
+        bash "$BRIDGE" 2>&1 | grep -q "protocolVersion" && echo "Connected" || echo "Failed"
 }
 
 echo ""
@@ -155,15 +155,9 @@ print_header "STEP 9: Bob Completes His Task"
 # ═══════════════════════════════════════════════════════════════
 
 print_agent "BOB" "$BLUE" "Getting task ID..."
-# Get Bob's task ID
-TASK_ID=$(curl -s "$SERVER_URL/teams/$TEAM_NAME/tasks" | python3 -c "
-import sys, json
-tasks = json.load(sys.stdin)
-for t in tasks:
-    if t.get('owner_handle') == 'bob' and 'authentication' in t.get('subject', '').lower():
-        print(t['id'])
-        break
-" 2>/dev/null)
+# Get Bob's task ID using jq
+TASK_ID=$(curl -s "$SERVER_URL/teams/$TEAM_NAME/tasks" | \
+    jq -r '[.[] | select(.owner_handle == "bob" and (.subject | ascii_downcase | contains("authentication")))] | .[0].id // empty' 2>/dev/null)
 
 if [ -n "$TASK_ID" ]; then
     print_agent "BOB" "$BLUE" "Completing task: $TASK_ID"

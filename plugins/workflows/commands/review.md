@@ -1,5 +1,5 @@
 ---
-description: "Review code changes using judge agent"
+description: "Review code changes using reviewer agent"
 argument-hint: "[path] [--security] [--performance]"
 ---
 
@@ -20,11 +20,11 @@ Review code changes for quality, security, and correctness.
 
 ### Default Review
 
-Spawn **judge** agent:
+Spawn **reviewer** agent:
 
 ```
 Use Task tool:
-  subagent_type: "judge"
+  subagent_type: "reviewer"
   prompt: "Code review $PATH:
 
   1. Check code quality
@@ -55,7 +55,7 @@ With `--security` flag:
 
 ```
 Use Task tool:
-  subagent_type: "judge"
+  subagent_type: "reviewer"
   prompt: "Security-focused review of $PATH:
 
   1. Input validation
@@ -74,7 +74,7 @@ With `--performance` flag:
 
 ```
 Use Task tool:
-  subagent_type: "judge"
+  subagent_type: "reviewer"
   prompt: "Performance review of $PATH:
 
   1. Algorithm complexity
