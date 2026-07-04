@@ -36,6 +36,16 @@
       "name": "compound-loop",
       "description": "Self-improving loop: /compound skill + independent verifier subagent + per-project STATE.md, so every session compounds into the next",
       "source": "./plugins/compound-loop"
+    },
+    {
+      "name": "dag",
+      "description": "DAG-based task orchestration with dependency management — parallel execution that respects dependencies",
+      "source": "./plugins/dag"
+    },
+    {
+      "name": "orchestra",
+      "description": "Unified orchestration layer: work queues, hierarchy, approval gates, and scheduling on top of DAG + wave patterns",
+      "source": "./plugins/orchestra"
     }
   ]
 }

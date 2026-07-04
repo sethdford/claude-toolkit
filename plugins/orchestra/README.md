@@ -234,3 +234,8 @@ $SCRIPT add deploy "Deploy to staging" integrate
 - **team** - Standalone team coordination
 
 Orchestra is the unified layer that combines all three.
+
+## Requirements
+
+- `jq` >= 1.6 (JSON processor)
+- Bash >= 3.2 (macOS default works)

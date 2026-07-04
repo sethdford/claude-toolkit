@@ -24,14 +24,14 @@ NC='\033[0m'
 
 pass() {
     echo -e "${GREEN}PASS${NC}: $1"
-    ((PASSED++))
+    PASSED=$((PASSED+1))
 }
 
 fail() {
     echo -e "${RED}FAIL${NC}: $1"
     echo "  Expected: $2"
     echo "  Got: $3"
-    ((FAILED++))
+    FAILED=$((FAILED+1))
 }
 
 info() {
@@ -94,7 +94,7 @@ test_work_queue_complete() {
     run work-queue.sh complete task-1 success >/dev/null 2>&1
 
     local status
-    status=$(jq -r '.tasks["task-1"].status' "$TEST_DIR/.claude/work-queue.json")
+    status=$(jq -r '.tasks[] | select(.id=="task-1") | .status' "$TEST_DIR/.claude/work-queue.json")
     if [[ "$status" == "completed" ]]; then
         pass "Task marked completed"
     else
@@ -113,8 +113,8 @@ test_work_queue_retry() {
 
     # Should be back in pending with retry count
     local status retry
-    status=$(jq -r '.tasks["task-2"].status' "$TEST_DIR/.claude/work-queue.json")
-    retry=$(jq -r '.tasks["task-2"].retry_count' "$TEST_DIR/.claude/work-queue.json")
+    status=$(jq -r '.tasks[] | select(.id=="task-2") | .status' "$TEST_DIR/.claude/work-queue.json")
+    retry=$(jq -r '.tasks[] | select(.id=="task-2") | .retries' "$TEST_DIR/.claude/work-queue.json")
 
     if [[ "$status" == "pending" && "$retry" == "1" ]]; then
         pass "Failed task returned to queue with retry count"
@@ -220,10 +220,10 @@ test_approval_can_proceed() {
     local can
     can=$(run approval-gates.sh can-proceed task-deploy)
 
-    if [[ "$can" == "yes" ]]; then
+    if [[ "$can" == "approved" ]]; then
         pass "Can proceed after approval"
     else
-        fail "Cannot proceed" "yes" "$can"
+        fail "Cannot proceed" "approved" "$can"
     fi
 }
 

@@ -110,3 +110,8 @@ pending → ready → running → completed
 - **running**: Currently executing
 - **completed**: Successfully finished
 - **failed**: Execution failed (blocks dependents)
+
+## Requirements
+
+- `jq` >= 1.6 (JSON processor)
+- Bash >= 3.2 (macOS default works)

@@ -25,14 +25,14 @@ NC='\033[0m' # No Color
 # Test helper functions
 pass() {
     echo -e "${GREEN}PASS${NC}: $1"
-    ((PASSED++))
+    PASSED=$((PASSED+1))
 }
 
 fail() {
     echo -e "${RED}FAIL${NC}: $1"
     echo "  Expected: $2"
     echo "  Got: $3"
-    ((FAILED++))
+    FAILED=$((FAILED+1))
 }
 
 info() {
@@ -86,7 +86,7 @@ test_add_task() {
 
     # Check dependencies
     local task_d_deps
-    task_d_deps=$(jq -r '.tasks["task-d"].dependencies | sort | join(",")' "$TEST_DIR/.claude/dag-state.json")
+    task_d_deps=$(jq -r '.tasks["task-d"].depends_on | sort | join(",")' "$TEST_DIR/.claude/dag-state.json")
     if [[ "$task_d_deps" == "task-b,task-c" ]]; then
         pass "Dependencies set correctly for task-d"
     else
@@ -114,10 +114,10 @@ test_start_complete() {
 
     local status
     status=$(jq -r '.tasks["task-a"].status' "$TEST_DIR/.claude/dag-state.json")
-    if [[ "$status" == "in_progress" ]]; then
+    if [[ "$status" == "running" ]]; then
         pass "Task started"
     else
-        fail "Task not started" "in_progress" "$status"
+        fail "Task not started" "running" "$status"
     fi
 
     dag complete task-a >/dev/null 2>&1

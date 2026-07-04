@@ -14,12 +14,5 @@
     "dependencies",
     "parallel",
     "task-graph"
-  ],
-  "engines": {
-    "claude-code": ">=1.0.0"
-  },
-  "dependencies": {
-    "jq": ">=1.6",
-    "bash": ">=4.0"
-  }
+  ]
 }

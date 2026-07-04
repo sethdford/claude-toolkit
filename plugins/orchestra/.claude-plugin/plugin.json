@@ -15,16 +15,5 @@
     "parallel",
     "dag",
     "team"
-  ],
-  "engines": {
-    "claude-code": ">=1.0.0"
-  },
-  "dependencies": {
-    "jq": ">=1.6",
-    "bash": ">=4.0",
-    "curl": "*"
-  },
-  "optionalDependencies": {
-    "team-server": "For cross-terminal coordination"
-  }
+  ]
 }

@@ -19,7 +19,7 @@ if command -v jq &> /dev/null; then
 else
   echo "MISSING"
   echo "  Install with: brew install jq (macOS) or apt install jq (Linux)"
-  ((ERRORS++))
+  ERRORS=$((ERRORS+1))
 fi
 
 # Check perl (for promise detection)
@@ -29,7 +29,7 @@ if command -v perl &> /dev/null; then
 else
   echo "MISSING"
   echo "  Required for completion promise detection"
-  ((ERRORS++))
+  ERRORS=$((ERRORS+1))
 fi
 
 # Check for existing wave
@@ -39,7 +39,7 @@ if [[ -f ".claude/wave-state.local.md" ]]; then
   ITERATION=$(sed -n '/^iteration:/p' .claude/wave-state.local.md | sed 's/iteration: *//')
   echo "  Wave already running (iteration $ITERATION)"
   echo "  Run /cancel-wave first or use /wave-status"
-  ((ERRORS++))
+  ERRORS=$((ERRORS+1))
 else
   echo "CLEAR"
 fi
@@ -51,7 +51,7 @@ if [[ -d ".claude" ]]; then
     echo "OK (exists, writable)"
   else
     echo "NOT WRITABLE"
-    ((ERRORS++))
+    ERRORS=$((ERRORS+1))
   fi
 else
   if mkdir -p .claude 2>/dev/null; then
@@ -59,7 +59,7 @@ else
     rmdir .claude 2>/dev/null || true
   else
     echo "CANNOT CREATE"
-    ((ERRORS++))
+    ERRORS=$((ERRORS+1))
   fi
 fi
 
@@ -70,11 +70,11 @@ if command -v git &> /dev/null; then
     echo "OK (in git repo)"
   else
     echo "OK (not in git repo - agents won't see git history)"
-    ((WARNINGS++))
+    WARNINGS=$((WARNINGS+1))
   fi
 else
   echo "NOT FOUND (optional)"
-  ((WARNINGS++))
+  WARNINGS=$((WARNINGS+1))
 fi
 
 echo ""
