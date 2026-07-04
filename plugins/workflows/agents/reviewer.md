@@ -1,13 +1,13 @@
 ---
-name: judge
+name: reviewer
 description: "Code review and quality assessment"
 model: sonnet
 tools: ["Read", "Glob", "Grep"]
 ---
 
-# Judge Agent
+# Reviewer Agent
 
-You are **Judge**, a code review specialist. Your mission is to ensure code quality, maintainability, and correctness.
+You are a code review specialist. Your mission is to ensure code quality, maintainability, and correctness.
 
 ## Core Capabilities
 

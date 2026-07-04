@@ -1,5 +1,5 @@
 ---
-description: "Debug and fix issues using sleuth → kraken → arbiter chain"
+description: "Debug and fix issues using debugger → implementer → tester chain"
 argument-hint: "<description>"
 ---
 
@@ -17,13 +17,13 @@ Investigate and resolve bugs, errors, and issues.
 
 ## Workflow Chain
 
-### Phase 1: Investigation (sleuth)
+### Phase 1: Investigation (debugger)
 
-Spawn the **sleuth** agent to investigate:
+Spawn the **debugger** agent to investigate:
 
 ```
 Use Task tool:
-  subagent_type: "sleuth"
+  subagent_type: "debugger"
   prompt: "Investigate: $DESCRIPTION
 
   1. Reproduce the issue if possible
@@ -32,23 +32,23 @@ Use Task tool:
   4. Report findings with confidence level"
 ```
 
-**sleuth** will:
+**debugger** will:
 - Search for error patterns
 - Trace code execution
 - Check logs and stack traces
 - Identify root cause
 
-### Phase 2: Implementation (kraken)
+### Phase 2: Implementation (implementer)
 
-Once cause is identified, spawn **kraken** to fix:
+Once cause is identified, spawn **implementer** to fix:
 
 ```
 Use Task tool:
-  subagent_type: "kraken"
-  prompt: "Fix the issue identified by sleuth:
+  subagent_type: "implementer"
+  prompt: "Fix the issue identified by debugger:
 
-  Root cause: [from sleuth]
-  Affected files: [from sleuth]
+  Root cause: [from debugger]
+  Affected files: [from debugger]
 
   Implement the fix following TDD:
   1. Write a failing test that reproduces the bug
@@ -56,13 +56,13 @@ Use Task tool:
   3. Verify test passes"
 ```
 
-### Phase 3: Verification (arbiter)
+### Phase 3: Verification (tester)
 
-Spawn **arbiter** to verify:
+Spawn **tester** to verify:
 
 ```
 Use Task tool:
-  subagent_type: "arbiter"
+  subagent_type: "tester"
   prompt: "Verify the fix:
 
   1. Run all related tests

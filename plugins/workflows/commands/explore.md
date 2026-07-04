@@ -1,5 +1,5 @@
 ---
-description: "Understand codebase structure and patterns using scout agent"
+description: "Understand codebase structure and patterns using explorer agent"
 argument-hint: "[area] [--depth quick|deep|architecture]"
 ---
 
@@ -30,11 +30,11 @@ Default: `quick`
 
 ### Quick Mode
 
-Spawn **scout** for fast overview:
+Spawn **explorer** for fast overview:
 
 ```
 Use Task tool:
-  subagent_type: "scout"
+  subagent_type: "explorer"
   prompt: "Quick exploration of $AREA:
 
   1. File structure (tree)
@@ -45,11 +45,11 @@ Use Task tool:
 
 ### Deep Mode
 
-Spawn **scout** for thorough analysis:
+Spawn **explorer** for thorough analysis:
 
 ```
 Use Task tool:
-  subagent_type: "scout"
+  subagent_type: "explorer"
   prompt: "Deep exploration of $AREA:
 
   1. Complete structure analysis
@@ -64,11 +64,11 @@ Use Task tool:
 
 ### Architecture Mode
 
-Spawn **scout** with architecture focus:
+Spawn **explorer** with architecture focus:
 
 ```
 Use Task tool:
-  subagent_type: "scout"
+  subagent_type: "explorer"
   prompt: "Architecture analysis of $AREA:
 
   1. Identify architectural layers

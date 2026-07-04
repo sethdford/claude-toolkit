@@ -1,5 +1,5 @@
 ---
-description: "Implement features using architect → kraken → arbiter chain"
+description: "Implement features using planner → implementer → tester chain"
 argument-hint: "[mode] <description>"
 ---
 
@@ -28,13 +28,13 @@ Default: Infers from context (new files = greenfield, existing = brownfield)
 
 ## Workflow Chain
 
-### Phase 1: Planning (architect)
+### Phase 1: Planning (planner)
 
-Spawn the **architect** agent to plan:
+Spawn the **planner** agent to plan:
 
 ```
 Use Task tool:
-  subagent_type: "architect"
+  subagent_type: "planner"
   prompt: "Plan implementation: $DESCRIPTION
 
   1. Analyze requirements
@@ -48,16 +48,16 @@ Use Task tool:
   5. Identify risks and edge cases"
 ```
 
-### Phase 2: Implementation (kraken)
+### Phase 2: Implementation (implementer)
 
-Spawn **kraken** to implement:
+Spawn **implementer** to implement:
 
 ```
 Use Task tool:
-  subagent_type: "kraken"
-  prompt: "Implement the plan from architect:
+  subagent_type: "implementer"
+  prompt: "Implement the plan from planner:
 
-  Plan: [from architect]
+  Plan: [from planner]
 
   Follow TDD approach:
   1. Write tests first (for testable components)
@@ -66,13 +66,13 @@ Use Task tool:
   4. Document key decisions"
 ```
 
-### Phase 3: Testing (arbiter)
+### Phase 3: Testing (tester)
 
-Spawn **arbiter** to verify:
+Spawn **tester** to verify:
 
 ```
 Use Task tool:
-  subagent_type: "arbiter"
+  subagent_type: "tester"
   prompt: "Verify implementation:
 
   1. Run all new tests
@@ -82,13 +82,13 @@ Use Task tool:
   5. Report any gaps"
 ```
 
-### Phase 4: Review (judge) - Optional
+### Phase 4: Review (reviewer) - Optional
 
-For significant changes, spawn **judge**:
+For significant changes, spawn **reviewer**:
 
 ```
 Use Task tool:
-  subagent_type: "judge"
+  subagent_type: "reviewer"
   prompt: "Review the implementation:
 
   1. Code quality check

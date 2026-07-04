@@ -1,6 +1,6 @@
 # Workflows Plugin
 
-**Pre-built development workflows** with 10 consolidated agents.
+**Pre-built development workflows** with 10 task-focused agents.
 
 ## Philosophy
 
@@ -18,28 +18,27 @@ Instead of memorizing commands, describe what you want naturally:
 | Command | Description | Agent Chain |
 |---------|-------------|-------------|
 | `/workflow` | Interactive router | Guides to right workflow |
-| `/fix <description>` | Debug and fix issues | sleuth → kraken → arbiter |
-| `/build <description>` | Implement features | architect → kraken → arbiter |
-| `/explore [area]` | Understand codebase | scout |
-| `/review` | Review code changes | judge |
-| `/refactor <description>` | Safe code transformation | architect → kraken → judge |
+| `/fix <description>` | Debug and fix issues | debugger → implementer → tester |
+| `/build <description>` | Implement features | planner → implementer → tester |
+| `/explore [area]` | Understand codebase | explorer |
+| `/review` | Review code changes | reviewer |
 
-## Consolidated Agents (10)
+## Agents (10)
 
-From the original 32 agents in Continuous-Claude, we've consolidated to 10 core agents:
+Each agent has a clear, task-based name:
 
-| Agent | Purpose | Original Agents Merged |
-|-------|---------|----------------------|
-| **scout** | Codebase exploration | scout, pathfinder, research-codebase |
-| **oracle** | External research | oracle, liaison |
-| **architect** | Planning & design | architect, phoenix, plan-agent, validate-agent |
-| **kraken** | Implementation | kraken, spark |
-| **arbiter** | Testing & validation | arbiter, atlas |
-| **sleuth** | Debugging | sleuth, debug-agent, profiler |
-| **judge** | Code review | critic, judge, surveyor, review-agent |
-| **maestro** | Orchestration | maestro |
-| **scribe** | Documentation | scribe, chronicler |
-| **herald** | Communication | herald |
+| Agent | Purpose |
+|-------|---------|
+| **explorer** | Codebase exploration and understanding |
+| **planner** | System design and implementation planning |
+| **implementer** | TDD implementation with test-first approach |
+| **debugger** | Bug investigation and root cause analysis |
+| **tester** | Testing and verification |
+| **reviewer** | Code review and quality assessment |
+| **researcher** | External research and documentation lookup |
+| **orchestrator** | Multi-agent coordination |
+| **documenter** | Documentation and technical writing |
+| **reporter** | Communication and status reporting |
 
 ## Workflow Details
 
@@ -52,9 +51,9 @@ From the original 32 agents in Continuous-Claude, we've consolidated to 10 core 
 ```
 
 **Chain:**
-1. **sleuth** - Investigate and diagnose
-2. **kraken** - Implement the fix
-3. **arbiter** - Verify with tests
+1. **debugger** - Investigate and diagnose
+2. **implementer** - Implement the fix
+3. **tester** - Verify with tests
 
 ### /build - Feature Implementation
 
@@ -70,10 +69,10 @@ From the original 32 agents in Continuous-Claude, we've consolidated to 10 core 
 - `tdd` - Test-driven development
 
 **Chain:**
-1. **architect** - Plan the implementation
-2. **kraken** - Build it
-3. **arbiter** - Test it
-4. **judge** - Review it
+1. **planner** - Plan the implementation
+2. **implementer** - Build it
+3. **tester** - Test it
+4. **reviewer** - Review it
 
 ### /explore - Codebase Understanding
 
@@ -101,7 +100,7 @@ From the original 32 agents in Continuous-Claude, we've consolidated to 10 core 
 You can spawn agents directly via the Task tool:
 
 ```
-Use Task tool with subagent_type: "scout" to explore the auth module
+Use Task tool with subagent_type: "explorer" to explore the auth module
 ```
 
 ## Agent Definitions

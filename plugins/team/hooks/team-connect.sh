@@ -25,7 +25,7 @@ AUTH_RESPONSE=$(curl -s -X POST "$SERVER_URL/auth" \
     -d "{\"handle\": \"$AGENT_NAME\", \"teamName\": \"$TEAM_NAME\", \"agentType\": \"$AGENT_TYPE\"}")
 
 # Extract UID
-AGENT_UID=$(echo "$AUTH_RESPONSE" | python3 -c "import sys, json; print(json.load(sys.stdin).get('uid', ''))" 2>/dev/null)
+AGENT_UID=$(echo "$AUTH_RESPONSE" | jq -r '.uid // empty' 2>/dev/null)
 
 if [ -z "$AGENT_UID" ]; then
     echo '{"status": "auth_failed", "response": '"$AUTH_RESPONSE"'}'
@@ -36,19 +36,23 @@ fi
 AGENTS=$(curl -s "$SERVER_URL/teams/$TEAM_NAME/agents")
 TASKS=$(curl -s "$SERVER_URL/teams/$TEAM_NAME/tasks")
 
-# Count agents and tasks
-AGENT_COUNT=$(echo "$AGENTS" | python3 -c "import sys, json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo "0")
-TASK_COUNT=$(echo "$TASKS" | python3 -c "import sys, json; d=json.load(sys.stdin); print(len([t for t in d if t.get('owner_handle')=='$AGENT_NAME' and t.get('status')=='open']))" 2>/dev/null || echo "0")
+# Count agents and tasks using jq
+AGENT_COUNT=$(echo "$AGENTS" | jq 'length' 2>/dev/null || echo "0")
+TASK_COUNT=$(echo "$TASKS" | jq --arg name "$AGENT_NAME" '[.[] | select(.owner_handle == $name and .status == "open")] | length' 2>/dev/null || echo "0")
 
 # Output status
-cat << EOF
-{
-  "status": "connected",
-  "agent": "$AGENT_NAME",
-  "role": "$AGENT_ROLE",
-  "team": "$TEAM_NAME",
-  "team_size": $AGENT_COUNT,
-  "my_open_tasks": $TASK_COUNT,
-  "message": "Connected to $TEAM_NAME as $AGENT_NAME ($AGENT_ROLE). $TASK_COUNT open tasks assigned to you."
-}
-EOF
+jq -n \
+    --arg agent "$AGENT_NAME" \
+    --arg role "$AGENT_ROLE" \
+    --arg team "$TEAM_NAME" \
+    --argjson team_size "$AGENT_COUNT" \
+    --argjson tasks "$TASK_COUNT" \
+    '{
+        status: "connected",
+        agent: $agent,
+        role: $role,
+        team: $team,
+        team_size: $team_size,
+        my_open_tasks: $tasks,
+        message: "Connected to \($team) as \($agent) (\($role)). \($tasks) open tasks assigned to you."
+    }'

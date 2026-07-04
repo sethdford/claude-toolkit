@@ -43,7 +43,7 @@ Analyze the goal and route appropriately:
 | understand, explore, how does, what is | `/explore` |
 | review, check, audit | `/review` |
 | refactor, clean up, reorganize | `/refactor` |
-| research, find out, investigate | `/explore` + oracle agent |
+| research, find out, investigate | `/explore` + researcher agent |
 
 ## Examples
 

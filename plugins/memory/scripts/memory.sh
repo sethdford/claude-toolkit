@@ -9,7 +9,18 @@
 #   handoff --get ID
 #   init
 
-set -e
+set -euo pipefail
+
+# Source shared utilities
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SHARED_UTILS="${SCRIPT_DIR}/../../shared/utils.sh"
+if [[ -f "$SHARED_UTILS" ]]; then
+    source "$SHARED_UTILS"
+else
+    # Inline essential functions if shared utils not available
+    sql_escape() { printf '%s' "${1//\'/\'\'}"; }
+    sql_literal() { printf "'%s'" "$(sql_escape "$1")"; }
+fi
 
 # Database location
 DB_DIR="${HOME}/.claude-toolkit"
@@ -78,12 +89,11 @@ store_learning() {
 
     init_db
 
-    local id=$(generate_id "learn")
+    local id
+    id=$(generate_id "learn")
 
-    sqlite3 "$DB_FILE" << EOF
-INSERT INTO learnings (id, type, content, session_id, confidence)
-VALUES ('$id', '$type', '$(echo "$content" | sed "s/'/''/g")', '$session', '$confidence');
-EOF
+    # Use parameterized values with proper SQL escaping
+    sqlite3 "$DB_FILE" "INSERT INTO learnings (id, type, content, session_id, confidence) VALUES ($(sql_literal "$id"), $(sql_literal "$type"), $(sql_literal "$content"), $(sql_literal "$session"), $(sql_literal "$confidence"));"
 
     echo "{\"success\": true, \"id\": \"$id\", \"type\": \"$type\"}"
 }
@@ -104,16 +114,19 @@ recall_learnings() {
     init_db
 
     # Search using LIKE for now (semantic search would require embeddings)
-    local search_terms=$(echo "$query" | tr ' ' '%')
+    local search_terms
+    search_terms=$(echo "$query" | tr ' ' '%')
 
-    sqlite3 -json "$DB_FILE" << EOF
-SELECT id, type, content, confidence, created_at
-FROM learnings
-WHERE content LIKE '%${search_terms}%'
-   OR type LIKE '%${search_terms}%'
-ORDER BY created_at DESC
-LIMIT $limit;
-EOF
+    # Escape for LIKE pattern and wrap in quotes
+    local escaped_pattern
+    escaped_pattern=$(sql_escape "%${search_terms}%")
+
+    # Validate limit is numeric
+    if ! [[ "$limit" =~ ^[0-9]+$ ]]; then
+        limit=5
+    fi
+
+    sqlite3 -json "$DB_FILE" "SELECT id, type, content, confidence, created_at FROM learnings WHERE content LIKE '${escaped_pattern}' OR type LIKE '${escaped_pattern}' ORDER BY created_at DESC LIMIT ${limit};"
 }
 
 # Create handoff
@@ -138,13 +151,12 @@ create_handoff() {
 
     init_db
 
-    local id=$(generate_id "handoff")
+    local id
+    id=$(generate_id "handoff")
     local session_name="${session:-session-$(date +%Y%m%d)}"
 
-    sqlite3 "$DB_FILE" << EOF
-INSERT INTO handoffs (id, session_name, status, summary)
-VALUES ('$id', '$session_name', '$status', '$(echo "$summary" | sed "s/'/''/g")');
-EOF
+    # Use parameterized values with proper SQL escaping
+    sqlite3 "$DB_FILE" "INSERT INTO handoffs (id, session_name, status, summary) VALUES ($(sql_literal "$id"), $(sql_literal "$session_name"), $(sql_literal "$status"), $(sql_literal "$summary"));"
 
     echo "{\"success\": true, \"id\": \"$id\", \"session_name\": \"$session_name\"}"
 }
@@ -169,20 +181,13 @@ get_handoff() {
 
     if [ -z "$id" ]; then
         # Get most recent
-        sqlite3 -json "$DB_FILE" << 'EOF'
-SELECT id, session_name, status, summary, content, created_at
-FROM handoffs
-ORDER BY created_at DESC
-LIMIT 1;
-EOF
+        sqlite3 -json "$DB_FILE" "SELECT id, session_name, status, summary, content, created_at FROM handoffs ORDER BY created_at DESC LIMIT 1;"
     else
-        sqlite3 -json "$DB_FILE" << EOF
-SELECT id, session_name, status, summary, content, created_at
-FROM handoffs
-WHERE id LIKE '%${id}%' OR session_name LIKE '%${id}%'
-ORDER BY created_at DESC
-LIMIT 1;
-EOF
+        # Escape for LIKE pattern
+        local escaped_pattern
+        escaped_pattern=$(sql_escape "%${id}%")
+
+        sqlite3 -json "$DB_FILE" "SELECT id, session_name, status, summary, content, created_at FROM handoffs WHERE id LIKE '${escaped_pattern}' OR session_name LIKE '${escaped_pattern}' ORDER BY created_at DESC LIMIT 1;"
     fi
 }
 

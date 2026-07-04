@@ -2,6 +2,19 @@
 # Simple file-based cross-terminal coordination
 # No server required - just shared files
 
+set -euo pipefail
+
+# Source shared utilities
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SHARED_UTILS="${SCRIPT_DIR}/../../shared/utils.sh"
+if [[ -f "$SHARED_UTILS" ]]; then
+    source "$SHARED_UTILS"
+else
+    # Inline essential functions if shared utils not available
+    error() { echo "ERROR: $1" >&2; exit "${2:-1}"; }
+    info() { echo "[coordinator] $1" >&2; }
+fi
+
 COORD_DIR="$HOME/.claude-toolkit/coordination"
 mkdir -p "$COORD_DIR"
 
@@ -9,131 +22,141 @@ AGENT_NAME="${CLAUDE_TEAM_AGENT:-$(hostname)-$$}"
 TEAM_FILE="$COORD_DIR/team.json"
 TASKS_FILE="$COORD_DIR/tasks.json"
 MESSAGES_FILE="$COORD_DIR/messages.json"
+LOCK_FILE="$COORD_DIR/.lock"
 
-# Initialize files if they don't exist
+# Atomic JSON update with file locking
+# Usage: json_update_safe FILE [JQ_ARGS...] FILTER
+# Example: json_update_safe "$FILE" --arg name "foo" '.key = $name'
+json_update_safe() {
+    local file="$1"
+    shift
+    local tmp_file="${file}.tmp.$$"
+
+    # Acquire lock
+    exec 9>"$LOCK_FILE"
+    flock -w 10 9 || { echo '{"error": "Failed to acquire lock"}'; return 1; }
+
+    # Read, modify, write atomically
+    # All remaining args are passed to jq
+    if jq "$@" "$file" > "$tmp_file" 2>/dev/null; then
+        mv "$tmp_file" "$file"
+    else
+        rm -f "$tmp_file"
+        flock -u 9
+        return 1
+    fi
+
+    # Release lock
+    flock -u 9
+}
+
+# Initialize files if they don't exist (with locking)
 init_files() {
+    exec 9>"$LOCK_FILE"
+    flock -w 10 9 || return 1
+
     [ -f "$TEAM_FILE" ] || echo '{"agents":{}}' > "$TEAM_FILE"
     [ -f "$TASKS_FILE" ] || echo '{"tasks":[]}' > "$TASKS_FILE"
     [ -f "$MESSAGES_FILE" ] || echo '{"messages":[]}' > "$MESSAGES_FILE"
+
+    flock -u 9
 }
 
 # Register this agent
 register() {
-    init_files
-    local now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-    python3 << EOF
-import json
-with open("$TEAM_FILE", "r+") as f:
-    data = json.load(f)
-    data["agents"]["$AGENT_NAME"] = {
-        "role": "${CLAUDE_TEAM_ROLE:-worker}",
-        "last_seen": "$now"
-    }
-    f.seek(0)
-    json.dump(data, f, indent=2)
-    f.truncate()
-print(json.dumps({"registered": "$AGENT_NAME"}))
-EOF
+    init_files || return 1
+    local now
+    now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    local role="${CLAUDE_TEAM_ROLE:-worker}"
+
+    json_update_safe "$TEAM_FILE" \
+        --arg name "$AGENT_NAME" --arg role "$role" --arg now "$now" \
+        '.agents[$name] = {role: $role, last_seen: $now}' || return 1
+
+    jq -n --arg name "$AGENT_NAME" '{registered: $name}'
 }
 
 # List online agents (seen in last 5 min)
 status() {
-    init_files
-    python3 << 'EOF'
-import json
-from datetime import datetime, timedelta
+    init_files || return 1
 
-with open("$TEAM_FILE") as f:
-    data = json.load(f)
+    # Cross-platform date: try macOS first, then GNU
+    local cutoff
+    if cutoff=$(date -u -v-5M +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null); then
+        : # macOS succeeded
+    elif cutoff=$(date -u -d "5 minutes ago" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null); then
+        : # GNU succeeded
+    else
+        # Fallback: calculate manually
+        local epoch=$(($(date +%s) - 300))
+        cutoff=$(date -u -r "$epoch" +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u +"%Y-%m-%dT%H:%M:%SZ")
+    fi
 
-cutoff = datetime.utcnow() - timedelta(minutes=5)
-online = []
-for name, info in data.get("agents", {}).items():
-    try:
-        last_seen = datetime.fromisoformat(info["last_seen"].replace("Z", "+00:00"))
-        if last_seen.replace(tzinfo=None) > cutoff:
-            online.append({"name": name, "role": info["role"]})
-    except:
-        pass
-
-print(json.dumps({"online": online, "count": len(online)}, indent=2))
-EOF
+    jq --arg cutoff "$cutoff" '
+        .agents | to_entries |
+        [.[] | select(.value.last_seen > $cutoff) | {name: .key, role: .value.role}] |
+        {online: ., count: length}
+    ' "$TEAM_FILE"
 }
 
 # Post a message
 broadcast() {
-    local message="$1"
-    local now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-    python3 << EOF
-import json
-with open("$MESSAGES_FILE", "r+") as f:
-    data = json.load(f)
-    data["messages"].append({
-        "from": "$AGENT_NAME",
-        "message": """$message""",
-        "time": "$now"
-    })
-    # Keep last 100 messages
-    data["messages"] = data["messages"][-100:]
-    f.seek(0)
-    json.dump(data, f, indent=2)
-    f.truncate()
-print(json.dumps({"sent": True}))
-EOF
+    local message="${1:-}"
+    [[ -n "$message" ]] || { echo '{"error": "Message required"}'; return 1; }
+
+    init_files || return 1
+    local now
+    now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+    json_update_safe "$MESSAGES_FILE" \
+        --arg from "$AGENT_NAME" --arg msg "$message" --arg time "$now" \
+        '.messages += [{from: $from, message: $msg, time: $time}] | .messages = .messages[-100:]' || return 1
+
+    jq -n '{sent: true}'
 }
 
 # Read messages
 messages() {
-    init_files
-    python3 << 'EOF'
-import json
-with open("$MESSAGES_FILE") as f:
-    data = json.load(f)
-# Last 10 messages
-recent = data.get("messages", [])[-10:]
-print(json.dumps({"messages": recent}, indent=2))
-EOF
+    init_files || return 1
+    jq '{messages: .messages[-10:]}' "$MESSAGES_FILE"
 }
 
 # Assign a task
 assign() {
-    local task="$1"
-    local to="$2"
-    local now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-    local id="task-$(date +%s)"
-    python3 << EOF
-import json
-with open("$TASKS_FILE", "r+") as f:
-    data = json.load(f)
-    data["tasks"].append({
-        "id": "$id",
-        "task": """$task""",
-        "assigned_to": "$to",
-        "from": "$AGENT_NAME",
-        "status": "open",
-        "created": "$now"
-    })
-    f.seek(0)
-    json.dump(data, f, indent=2)
-    f.truncate()
-print(json.dumps({"task_id": "$id", "assigned_to": "$to"}))
-EOF
+    local task="${1:-}"
+    local to="${2:-}"
+    [[ -n "$task" ]] || { echo '{"error": "Task description required"}'; return 1; }
+    [[ -n "$to" ]] || { echo '{"error": "Assignee required"}'; return 1; }
+
+    init_files || return 1
+    local now
+    now=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+    local id="task-$(date +%s)-$$"
+
+    json_update_safe "$TASKS_FILE" \
+        --arg id "$id" --arg task "$task" --arg to "$to" \
+        --arg from "$AGENT_NAME" --arg now "$now" \
+        '.tasks += [{id: $id, task: $task, assigned_to: $to, from: $from, status: "open", created: $now}]' || return 1
+
+    jq -n --arg id "$id" --arg to "$to" '{task_id: $id, assigned_to: $to}'
 }
 
 # List tasks
 tasks() {
+    init_files || return 1
     local filter="${1:-all}"
-    python3 << EOF
-import json
-with open("$TASKS_FILE") as f:
-    data = json.load(f)
-tasks = data.get("tasks", [])
-if "$filter" == "mine":
-    tasks = [t for t in tasks if t.get("assigned_to") == "$AGENT_NAME"]
-elif "$filter" == "open":
-    tasks = [t for t in tasks if t.get("status") == "open"]
-print(json.dumps({"tasks": tasks}, indent=2))
-EOF
+
+    case "$filter" in
+        mine)
+            jq --arg name "$AGENT_NAME" '{tasks: [.tasks[] | select(.assigned_to == $name)]}' "$TASKS_FILE"
+            ;;
+        open)
+            jq '{tasks: [.tasks[] | select(.status == "open")]}' "$TASKS_FILE"
+            ;;
+        *)
+            jq '{tasks: .tasks}' "$TASKS_FILE"
+            ;;
+    esac
 }
 
 # Main
