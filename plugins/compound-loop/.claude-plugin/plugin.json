@@ -1,7 +1,7 @@
 {
   "name": "compound-loop",
   "description": "A self-improving loop for Claude Code: the /compound skill + an independent verifier subagent + a per-project STATE.md, so every session compounds into the next. Enforces fail → investigate → verify → distill → consult, with an anti-\"Verifier Theater\" grader.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "sethdford",
     "url": "https://github.com/sethdford"
