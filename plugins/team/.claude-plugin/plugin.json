@@ -1,7 +1,7 @@
 {
   "name": "team",
   "description": "Multi-agent coordination - run multiple Claude Code instances as a coordinated team with task assignment, broadcasting, and file claim management",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "Seth Ford",
     "email": "seth.ford@gmail.com"
